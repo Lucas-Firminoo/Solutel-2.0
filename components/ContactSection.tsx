@@ -68,22 +68,22 @@ const ContactSection = () => {
   const onSubmit = async (data: ContactValues) => {
     setIsSubmitting(true);
     try {
-      const payload = {
-        type: "orçamento",
-        nome: data.nome,
-        email: data.email,
-        assunto: data.assunto,
-        mensagem: data.mensagem,
-      };
+      const formData = new FormData();
+      formData.append("type", "orçamento");
+      formData.append("nome", data.nome);
+      formData.append("email", data.email);
+      // O backend mapeia o "assunto" em data.assunto não existe lá, mas enviaremos como mensagem se for o caso. O emailService recebe "assunto" ou tudo bem enviar?
+      // Pera, no backend vimos que ele espera: type, nome, email, telefone, area, vaga, mensagem, curriculo.
+      // O contact component tem: nome, email, assunto, mensagem
+      // Posso passar o assunto e colocar no corpo da mensagem ou apenas enviar como formData.append("telefone", "") para não dar erro
+      formData.append("assunto", data.assunto);
+      formData.append("mensagem", `Assunto: ${data.assunto}\n\n${data.mensagem}`);
 
       const endpoint = "/api/send-email";
       
       const response = await fetch(endpoint, {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(payload),
+        body: formData,
       });
 
       if (!response.ok) {
